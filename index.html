@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STEREO MUSIC · cookie consent</title>
+
+<style>
+/* ===== RESET ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  background: linear-gradient(160deg, #0f0f11 0%, #0a0a0c 40%, #060607 100%);
+  color: white;
+  min-height: 100vh;
+  padding-top: 80px;
+  transition: filter 0.2s ease;
+}
+
+/* класс блокировки прокрутки */
+body.cookie-blocked {
+  overflow: hidden;
+}
+
+/* ===== HEADER ===== */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(120, 120, 130, 0.08);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  z-index: 1000;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  background: linear-gradient(140deg,#ffffff,#cfcfcf);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ===== BURGER ===== */
+.menu-wrapper {
+  position: absolute;
+  right: 30px;
+}
+
+.menu-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.12);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.menu-btn span {
+  width: 22px;
+  height: 2px;
+  background: white;
+}
+
+.menu-panel {
+  position: absolute;
+  top: 60px;
+  right: 0;
+  width: 220px;
+  background: rgba(20,20,24,0.9);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 18px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-10px);
+  transition: .25s;
+}
+
+.menu-wrapper.active .menu-panel {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.menu-panel a {
+  text-decoration: none;
+  color: rgba(255,255,255,0.8);
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  transition: .2s;
+}
+
+.menu-panel a:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+/* ===== HERO LAYOUT ===== */
+.hero {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 120px 40px 120px;
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 80px;
+  align-items: center;
+}
+
+.hero-left {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  align-items: flex-start;
+}
+
+.hero-title {
+  font-size: 5rem;
+  font-weight: 900;
+  letter-spacing: 6px;
+  background: linear-gradient(145deg,#fff,#b0b0b0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.hero-menu a {
+  text-decoration: none;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,0.75);
+  transition: .25s;
+}
+
+.hero-menu a:hover {
+  color: white;
+  transform: translateX(6px);
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 22px;
+}
+
+.artist-card {
+  border-radius: 20px;
+  overflow: hidden;
+  background: #1a1a1e;
+  transition: .35s;
+}
+
+.artist-card img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+}
+
+.artist-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(0,0,0,.6);
+}
+
+/* ===== МОДАЛЬНОЕ ОКНО COOKIE (полупрозрачное + блюр + плавность) ===== */
+.cookie-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.4); /* полупрозрачный фон */
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  opacity: 0;                /* старт с нуля */
+  transition: opacity 0.4s ease; /* плавное появление */
+}
+
+.cookie-modal.show {
+  opacity: 1;
+}
+
+.cookie-card {
+  max-width: 420px;
+  width: 90%;
+  background: rgba(22, 22, 26, 0.7); /* полупрозрачный карточка */
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 36px;
+  padding: 36px 28px;
+  text-align: center;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+  color: white;
+  transform: scale(0.98); /* лёгкий эффект */
+  transition: transform 0.3s ease;
+}
+
+.cookie-modal.show .cookie-card {
+  transform: scale(1);
+}
+
+.cookie-card h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+  background: linear-gradient(145deg, #fff, #bbb);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.cookie-card p {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #ccc;
+  margin-bottom: 32px;
+}
+
+.cookie-buttons {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+}
+
+.cookie-btn {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: white;
+  padding: 12px 32px;
+  border-radius: 40px;
+  font-weight: 600;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: .2s;
+  backdrop-filter: blur(5px);
+  flex: 1;
+}
+
+.cookie-btn.accept {
+  background: rgba(42, 109, 244, 0.6);
+  border-color: #4a8eff;
+  backdrop-filter: blur(10px);
+}
+
+.cookie-btn.accept:hover {
+  background: rgba(59, 125, 245, 0.8);
+  transform: scale(1.02);
+}
+
+.cookie-btn.deny:hover {
+  background: rgba(255, 70, 70, 0.25);
+  border-color: rgba(255, 100, 100, 0.5);
+}
+
+/* ===== ПОЛНОЭКРАННОЕ ОКНО ПРИ ОТКАЗЕ (полупрозрачное + блюр + плавность) ===== */
+.fullscreen-blocker {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(5, 5, 8, 0.6); /* полупрозрачный тёмный */
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20000;
+  padding: 20px;
+  opacity: 0;                /* начально невидим */
+  transition: opacity 0.5s ease; /* мягкое появление */
+}
+
+.fullscreen-blocker.show {
+  opacity: 1;
+}
+
+.fullscreen-content {
+  max-width: 700px;
+  text-align: center;
+  color: white;
+  transform: translateY(10px);
+  transition: transform 0.5s ease;
+}
+
+.fullscreen-blocker.show .fullscreen-content {
+  transform: translateY(0);
+}
+
+.fullscreen-content h1 {
+  font-size: clamp(2.5rem, 10vw, 5rem);
+  font-weight: 900;
+  letter-spacing: 4px;
+  background: linear-gradient(145deg, #fff, #b0b0b0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 30px;
+  text-shadow: 0 0 20px rgba(0,0,0,0.5);
+}
+
+.fullscreen-content p {
+  font-size: 1.5rem;
+  color: rgba(255,255,255,0.9);
+  margin-bottom: 40px;
+  line-height: 1.4;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+.fullscreen-content .small-note {
+  font-size: 1rem;
+  color: rgba(200,200,200,0.8);
+  max-width: 500px;
+  margin: 0 auto;
+  backdrop-filter: blur(4px);
+  padding: 8px 16px;
+  border-radius: 40px;
+  background: rgba(0,0,0,0.2);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+/* ===== MOBILE ===== */
+@media(max-width:900px){
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    padding: 80px 20px;
+  }
+  .gallery {
+    grid-template-columns: repeat(2,1fr);
+  }
+  .hero-title {
+    font-size: 3rem;
+  }
+  .cookie-card {
+    padding: 28px 20px;
+  }
+  .cookie-buttons {
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Шапка и основной контент -->
+<header class="header">
+  <div class="logo">STEREO MUSIC</div>
+  <div class="menu-wrapper" id="menuWrapper">
+    <div class="menu-btn" id="menuBtn">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="menu-panel" id="menuPanel">
+      <a href="#">Помощь</a>
+      <a href="#">История покупок</a>
+      <a href="#">Права</a>
+      <a href="#">Аккаунт</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-left">
+      <h1 class="hero-title">muSic</h1>
+      <div class="hero-menu">
+        <a href="#">BEATS</a>
+        <a href="#">DISTRIBUTION</a>
+        <a href="#">EDIT</a>
+      </div>
+    </div>
+    <div class="gallery">
+        <div class="artist-card"><img src="https://picsum.photos/id/1043/400/300"></div>
+      <div class="artist-card"><img src="https://picsum.photos/id/106/400/300"></div>
+      <div class="artist-card"><img src="https://picsum.photos/id/107/400/300"></div>
+      <div class="artist-card"><img src="https://picsum.photos/id/108/400/300"></div>
+      <div class="artist-card"><img src="https://picsum.photos/id/169/400/300"></div>
+      <div class="artist-card"><img src="https://picsum.photos/id/155/400/300"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Контейнер для окон -->
+<div id="cookieOverlay"></div>
+
+<script>
+(function() {
+  // Бургер-меню (без изменений)
+  const wrapper = document.getElementById("menuWrapper");
+  const btn = document.getElementById("menuBtn");
+  const panel = document.getElementById("menuPanel");
+  let closeTimeout;
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    wrapper.classList.toggle("active");
+  });
+
+  panel.addEventListener("mouseenter", () => {
+    clearTimeout(closeTimeout);
+  });
+
+  panel.addEventListener("mouseleave", () => {
+    closeTimeout = setTimeout(() => {
+      wrapper.classList.remove("active");
+    }, 150);
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!wrapper.contains(e.target)) {
+      wrapper.classList.remove("active");
+    }
+  });
+
+  // --- COOKIE ЛОГИКА С ПЛАВНЫМ ПОЯВЛЕНИЕМ ---
+  const overlay = document.getElementById('cookieOverlay');
+
+  // Блокируем прокрутку сайта
+  document.body.classList.add('cookie-blocked');
+
+  // Функция полной разблокировки
+  function allowSite() {
+    document.body.classList.remove('cookie-blocked');
+    overlay.innerHTML = ''; // удаляем все окна
+  }
+
+  // Показываем первый экран (запрос cookie) с плавным появлением
+  function showCookiePrompt() {
+    overlay.innerHTML = `
+      <div class="cookie-modal" id="step1Modal">
+        <div class="cookie-card">
+          <h2>cookie</h2>
+          <p>Мы используем файлы cookie, чтобы улучшить ваш опыт на сайте. Продолжая, вы соглашаетесь с нашей политикой использования данных.</p>
+          <div class="cookie-buttons">
+            <button class="cookie-btn accept" id="acceptCookies">Принять</button>
+            <button class="cookie-btn deny" id="denyCookies">Отказаться</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Небольшая задержка, чтобы сработал переход opacity
+    setTimeout(() => {
+      const modal = document.getElementById('step1Modal');
+      if (modal) modal.classList.add('show');
+    }, 20);
+
+    // Обработчики
+    document.getElementById('acceptCookies').addEventListener('click', function() {
+      allowSite();
+    });
+
+    document.getElementById('denyCookies').addEventListener('click', function() {
+      showFullscreenBlocker();
+    });
+  }
+
+  // Полноэкранный блок с плавным появлением
+  function showFullscreenBlocker() {
+    overlay.innerHTML = `
+      <div class="fullscreen-blocker" id="fullscreenBlocker">
+        <div class="fullscreen-content">
+          <h1>Доступ ограничен</h1>
+          <p>Вы отказались от использования cookie.<br>К сожалению, без подтверждения использование сайта невозможно.</p>
+          <div class="small-note">⚡ Перезагрузите страницу и выберите «Принять»</div>
+        </div>
+      </div>
+    `;
+
+    // Плавно появляем
+    setTimeout(() => {
+      const blocker = document.getElementById('fullscreenBlocker');
+      if (blocker) blocker.classList.add('show');
+    }, 20);
+
+    // body остаётся заблокированным (cookie-blocked)
+  }
+
+  // Запускаем цепочку: показываем первое окно
+  showCookiePrompt();
+
+})();
+</script>
+
+</body>
+</html>
